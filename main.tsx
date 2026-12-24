@@ -38,11 +38,11 @@ import {
   Minus,
 } from "lucide-react";
 import {
-  areas,
+  suggestionsIndia,
   categories,
   dishes as localDishes,
   shops as localShops,
-  featured,
+  type Restaurant,
 } from "./data";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "@fontsource/poppins/latin-800.css";
@@ -144,6 +144,31 @@ function EmptyArt({ kind }: { kind: "search" | "address" | "orders" }) {
   );
 }
 
+// Keep established area estimates. Other locations use each shop's median sample time.
+function estimate(shop: Restaurant, place: string) {
+  const times = Object.values(shop.delivery)
+    .filter((t): t is number => typeof t === "number" && t > 0)
+    .sort((a, b) => a - b);
+  return (
+    (Object.hasOwn(shop.delivery, place) ? shop.delivery[place] : undefined) ??
+    times[Math.floor(times.length / 2)]
+  );
+}
+function cleanPlace(raw: string) {
+  return raw
+    .normalize("NFC")
+    .trim()
+    .replace(/\s+/gu, " ")
+    .replace(/^([1-9]\d{2}) (\d{3})$/, "$1$2");
+}
+function validPlace(value: string) {
+  return (
+    /^[1-9][0-9]{5}$/.test(value) ||
+    (value.length <= 80 &&
+      /^\p{L}[\p{L}\p{M} .’'()\u200c\u200d-]*$/u.test(value) &&
+      (value.match(/\p{L}/gu)?.length ?? 0) >= 2)
+  );
+}
 const validAddress = (text: string) =>
   (text.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 5 && /\p{L}/u.test(text);
 const addressHelp = "Use at least 5 letters or digits, including a letter.";
@@ -226,12 +251,12 @@ function App({ cloud }: { cloud?: Cloud }) {
     [draft, write] = state("");
   function editAddress(k: string, action: string) {
     locate(k);
-    write(addresses[k] || "");
+    write(Object.hasOwn(addresses, k) ? addresses[k] : "");
     show(action);
   }
 
   const [page, setPage] = state(location.hash.slice(1) || "home");
-  const [area, setArea] = saved("area", areas[0]);
+  const [area, setArea] = saved("area", suggestionsIndia[0]);
   const [addresses, save] = saved<Record<string, string>>(
     "addresses",
     cloud?.profile?.addresses ?? {},
@@ -308,7 +333,11 @@ function App({ cloud }: { cloud?: Cloud }) {
     {},
     true,
   );
-  const street = unsaved[area] ?? addresses[area] ?? "";
+  const street = Object.hasOwn(unsaved, area)
+    ? unsaved[area]
+    : Object.hasOwn(addresses, area)
+      ? addresses[area]
+      : "";
   const valid = validAddress(street);
   const [pay, payment] = saved("payment" + suffix, "UPI", true);
   useEffect(() => {
@@ -432,25 +461,19 @@ function App({ cloud }: { cloud?: Cloud }) {
     if (s.trim())
       remember([s.trim(), ...recent.filter((r) => r !== s.trim())].slice(0, 5));
   };
-  const priority = (id: number) => {
-    const rank = featured[area]?.indexOf(id) ?? -1;
-    return rank < 0 ? shops.length : rank;
-  };
-  const nearby = shops
-    .flatMap((s, i) => {
-      const time = s.delivery[area];
-      return time && s.menu.length ? [{ ...s, i, time }] : [];
-    })
-    .sort((a, b) => priority(a.i) - priority(b.i));
+  const nearby = shops.flatMap((s, i) => {
+    const time = estimate(s, area);
+    return time && s.menu.length ? [{ ...s, i, time }] : [];
+  });
   const localMenu = Array.from(new Set(nearby.flatMap((s) => s.menu))).map(
     (id) => dishes[id],
   );
   const localCategories = categories.filter((c) =>
     localMenu.some((d) => d.section === c),
   );
-  const servesCart = !!current?.delivery[area];
+  const servesCart = !!current && !!estimate(current, area);
   const stocked = cart.lines.every((l) => current?.menu.includes(l.id));
-  const eta = shop?.delivery[area];
+  const eta = shop && estimate(shop, area);
   const suggestions = query.trim()
     ? [
         ...nearby.map((s) => s.name),
@@ -464,7 +487,44 @@ function App({ cloud }: { cloud?: Cloud }) {
   const searching = !!query.trim();
   const listing = focus && suggestions.length > 0;
   const savedPlaces = Object.entries(addresses).filter(([, v]) => v.trim());
-  const available = areas.filter((k) => !addresses[k]?.trim());
+  const choices = Array.from(
+    new Set([area, ...Object.keys(addresses), ...suggestionsIndia]),
+  );
+  const cleaned = cleanPlace(locality);
+  const selectedPlace =
+    choices.find((k) => k.toLowerCase() === cleaned.toLowerCase()) ?? cleaned;
+  const duplicate =
+    modal === "Add address" && Object.hasOwn(addresses, selectedPlace);
+  const canUse = validPlace(selectedPlace) && !duplicate;
+  function openPlace() {
+    locate("");
+    show("Choose location");
+  }
+  const cityField = (
+    <>
+      <label htmlFor="locationEntry" className="font-bold mb-2">
+        City or PIN code
+      </label>
+      <input
+        id="locationEntry"
+        className="field"
+        autoComplete="off"
+        placeholder="e.g. Jaipur or 302001"
+        maxLength={80}
+        value={locality}
+        onChange={(e) => locate(e.target.value)}
+        aria-describedby="locationTip"
+        aria-invalid={!!locality && !canUse}
+      />
+      <small id="locationTip" className={locality && !canUse ? "warning" : ""}>
+        {duplicate
+          ? "Already saved. Edit this address in Profile."
+          : locality && !canUse
+            ? "Enter a city name or a six-digit PIN starting with 1–9."
+            : "Demo across India · Same menu everywhere. Locations aren’t verified."}
+      </small>
+    </>
+  );
   const results = nearby
     .map((s) => ({
       ...s,
@@ -512,11 +572,8 @@ function App({ cloud }: { cloud?: Cloud }) {
         <MapPin />
         Delivery address
       </h2>
-      <button
-        className="row w-full text-left"
-        onClick={() => show("Choose locality")}
-      >
-        <span>{area}, Bengaluru</span>
+      <button className="row w-full text-left" onClick={() => openPlace()}>
+        <span>{area}, India</span>
         <ChevronDown />
       </button>
       <input
@@ -548,9 +605,9 @@ function App({ cloud }: { cloud?: Cloud }) {
             Tindi
             <i />
           </button>
-          <button className="place" onClick={() => show("Choose locality")}>
+          <button className="place" onClick={() => openPlace()}>
             <MapPin size={21} />
-            {area}
+            <span>{area}</span>
             <ChevronDown size={17} />
           </button>
           <button
@@ -765,11 +822,11 @@ function App({ cloud }: { cloud?: Cloud }) {
             <h1>{shop.name}</h1>
             <section>
               <p>
-                Delivery is unavailable in {area}. Select a different locality
+                Delivery is unavailable in {area}. Select a different location
                 or browse nearby restaurants.
               </p>
-              <button className="link" onClick={() => show("Choose locality")}>
-                Change locality
+              <button className="link" onClick={() => openPlace()}>
+                Change location
               </button>
             </section>
           </>
@@ -905,12 +962,10 @@ function App({ cloud }: { cloud?: Cloud }) {
                       <button
                         className="link"
                         onClick={() =>
-                          servesCart
-                            ? go("menu/" + cart.shop)
-                            : show("Choose locality")
+                          servesCart ? go("menu/" + cart.shop) : openPlace()
                         }
                       >
-                        {servesCart ? "Add more" : "Change locality"}
+                        {servesCart ? "Add more" : "Change location"}
                       </button>
                     </div>
                     {cart.lines.map((l, i) => (
@@ -1035,9 +1090,9 @@ function App({ cloud }: { cloud?: Cloud }) {
                       ) : !servesCart ? (
                         <button
                           className="link mt-2"
-                          onClick={() => show("Choose locality")}
+                          onClick={() => openPlace()}
                         >
-                          Unavailable in {area} · Change locality
+                          Unavailable in {area} · Change location
                         </button>
                       ) : (
                         !valid && (
@@ -1102,12 +1157,12 @@ function App({ cloud }: { cloud?: Cloud }) {
                     <p>Save a delivery address for faster checkout.</p>
                   </div>
                 )}
-                {available.length > 0 && (
+                {
                   <button
                     className="outlineAction"
                     onClick={() =>
                       editAddress(
-                        available.includes(area) ? area : available[0],
+                        Object.hasOwn(addresses, area) ? "" : area,
                         "Add address",
                       )
                     }
@@ -1115,7 +1170,7 @@ function App({ cloud }: { cloud?: Cloud }) {
                     <Plus size={18} />
                     Add address
                   </button>
-                )}
+                }
               </section>
               <section>
                 <h2>
@@ -1291,26 +1346,18 @@ function App({ cloud }: { cloud?: Cloud }) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!validAddress(draft)) return;
-              save({ ...addresses, [locality]: draft.trim() });
-              if (modal === "Add address") setArea(locality);
+              if (!validAddress(draft) || (modal === "Add address" && !canUse))
+                return;
+              save({
+                ...addresses,
+                [modal === "Add address" ? selectedPlace : locality]:
+                  draft.trim(),
+              });
+              if (modal === "Add address") setArea(selectedPlace);
               show("");
             }}
           >
-            {modal === "Edit address" ? (
-              <strong>{locality}</strong>
-            ) : (
-              <select
-                className="field"
-                aria-label="Locality"
-                value={locality}
-                onChange={(e) => locate(e.target.value)}
-              >
-                {available.map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
-            )}
+            {modal === "Edit address" ? <strong>{locality}</strong> : cityField}
             <input
               className="field mt-3"
               aria-label="Street address"
@@ -1326,31 +1373,59 @@ function App({ cloud }: { cloud?: Cloud }) {
             >
               {draft && !validAddress(draft)
                 ? addressHelp
-                : "Use fictional details. One address per locality."}
+                : "Use fictional details. One address per location."}
             </small>
-            <button disabled={!validAddress(draft)} className="primary mt-4">
+            <button
+              disabled={
+                !validAddress(draft) || (modal === "Add address" && !canUse)
+              }
+              className="primary mt-4"
+            >
               {modal === "Add address"
                 ? "Save and use address"
                 : "Save changes"}
             </button>
           </form>
-        ) : modal === "Choose locality" ? (
-          areas.map((a) => (
-            <button
-              className="row choice"
-              key={a}
-              onClick={() => {
-                setArea(a);
-                show("");
+        ) : modal === "Choose location" ? (
+          <>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (canUse) {
+                  setArea(selectedPlace);
+                  show("");
+                }
               }}
             >
-              {a}
-              {view === "cart" && current && !current.delivery[a] && (
-                <small>Outside delivery area</small>
-              )}
-              {area === a && <Check />}
-            </button>
-          ))
+              {cityField}
+              <button className="primary" disabled={!canUse}>
+                Use location
+              </button>
+            </form>
+            <h3 className="mt-5 mb-2">
+              {cleaned ? "Matching locations" : "Quick picks"}
+            </h3>
+            {choices
+              .filter((a) => a.toLowerCase().includes(cleaned.toLowerCase()))
+              .map((a) => (
+                <button
+                  type="button"
+                  className="row choice"
+                  key={a}
+                  onClick={() => {
+                    setArea(a);
+                    show("");
+                  }}
+                >
+                  {a}
+                  {area === a && <Check />}
+                </button>
+              ))}
+            {cleaned &&
+              !choices.some((a) =>
+                a.toLowerCase().includes(cleaned.toLowerCase()),
+              ) && <small>Use your own city or PIN above.</small>}
+          </>
         ) : modal === "Sort restaurants" ? (
           sorts.map((s, i) => (
             <button
