@@ -688,7 +688,8 @@ dialog label:has(:checked),
   background: var(--light);
   color: var(--p);
 }
-dialog input {
+dialog input[type="checkbox"],
+dialog input[type="radio"] {
   height: 18px;
   width: 18px;
 }
@@ -1348,4 +1349,30 @@ article h2 {
   .kitchen .details > div + div {
     margin-top: 26px;
   }
+}
+
+.place {
+  min-width: 0;
+  max-width: 48%;
+}
+.place span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.place svg,
+nav > button:not(.place) {
+  flex-shrink: 0;
+}
+dialog .field {
+  width: 100%;
+  height: auto;
+}
+dialog small {
+  display: block;
+  margin-top: 8px;
+}
+main,
+dialog {
+  overflow-wrap: anywhere;
 }
