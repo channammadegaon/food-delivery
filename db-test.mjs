@@ -22,12 +22,14 @@ const lines = '[{"id":0,"n":2,"extra":true},{"id":0,"n":1,"extra":false}]';
 await run(
   `insert into customer_state(cart) values ('{"shop":0,"lines":${lines}}')`,
 );
-const place = (total) =>
+const place = (total, area = "Koramangala") =>
   run(
-    `insert into orders(shop,lines,area,street,payment,total) values(0,'${lines}','Koramangala','Demo Road 7','UPI',${total}) returning *`,
+    `insert into orders(shop,lines,area,street,payment,total) values(0,'${lines}','${area}','Demo Road 7','UPI',${total}) returning *`,
   );
 await assert.rejects(place(1), /price changed/);
-await place(430);
+for (const bad of ["000000", "12345", "1234567", "A1B2", "", "---", " abc"])
+  await assert.rejects(place(430, bad), /Invalid city/);
+await place(430, "400001");
 await assert.rejects(place(430), /Cart changed/);
 assert.equal((await rows("select * from customer_state"))[0].cart.shop, -1);
 assert.equal((await rows("update orders set status=1 returning *")).length, 0);
@@ -54,6 +56,22 @@ await assert.rejects(run("update orders set status=3"), /transition/);
 for (const status of [1, 2, 3]) await run("update orders set status=" + status);
 await who(0);
 assert.equal((await rows("select status from orders"))[0].status, 3);
+for (const area of [
+  "Jaipur",
+  "New Delhi",
+  "Thiruvananthapuram",
+  "मुंबई",
+  "ಬೆಂಗಳೂರು",
+  "Koramangala",
+]) {
+  await run(
+    `update customer_state set cart='{"shop":0,"lines":[{"id":4,"n":1,"extra":false}]}'`,
+  );
+  await db.query(
+    "insert into orders(shop,lines,area,street,payment,total) select 0,cart->'lines',$1,'Test flat 10','UPI',(select price from menu_items where shop=0 and dish=4)+30 from customer_state",
+    [area],
+  );
+}
 console.log(
   "Pricing, checkout atomicity, ownership, staff access and transitions passed",
 );
