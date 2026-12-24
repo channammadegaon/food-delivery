@@ -1,6 +1,6 @@
 # Tindi · Food delivery across India
 
-[Live app](https://tindi-bengaluru.pages.dev/) · [PowerPoint](docs/Tindi-Professor-Demo.pptx) · [Three-minute demo](#three-minute-presentation) · [Professor Q&A](#questions-a-professor-might-ask) · [Run locally](#run-locally)
+[Live app](https://tindi-bengaluru.pages.dev/) · [PowerPoint](docs/Tindi-Professor-Demo.pptx) · [Demo accounts](#demo-accounts) · [Three-minute demo](#three-minute-presentation) · [Professor Q&A](#questions-a-professor-might-ask) · [Run locally](#run-locally)
 
 Tindi lets a customer and a restaurant follow the same food order from checkout to delivery. The customer places an order and tracks it. Restaurant staff control its progress. Both accounts see the saved result.
 
@@ -16,16 +16,24 @@ Tindi lets a customer and a restaurant follow the same food order from checkout 
 | [Both diagrams in one PDF](docs/Tindi-diagrams.pdf) | Project or print a two-page reference. |
 | [Questions and answers](#questions-a-professor-might-ask) | Review permissions, price validation, update timing and demo limits. |
 
-**Access before the demo** — Ask the project owner for access to this private repository and two Tindi demo accounts, one customer and one staff member assigned to Dosa Club. Exchange sign-in details privately. Presenters do not need the Supabase or Cloudflare dashboards.
+**Access before the demo** — Ask the project owner for repository access and the two demo passwords privately. Presenters only need Tindi logins to run the website. Keep personal credentials and admin dashboards private.
 
 **Demo scope** — All locations share 16 fictional restaurants and 136 menu entries. Prices are in rupees. Location checks cover format only. No payment, courier dispatch, GPS tracking or physical delivery takes place. Use fictional addresses.
 
+## Demo accounts
+
+Open [Tindi Profile](https://tindi-bengaluru.pages.dev/#profile) in two separate browser profiles or one regular window and one private window. Two tabs in the same profile can share a login. Choose **Sign in** in each window before screen sharing.
+
+| Window | Tindi email | What to check |
+| --- | --- | --- |
+| Customer | `customer@tindi.example` | Check the email in Profile. Start with an empty cart. This account has order history and no restaurant dashboard. |
+| Restaurant | `dosa-club@tindi.example` | Open **Profile → Restaurant dashboard**. Check that **Dosa Club** is selected and keep the order list visible. |
+
+Use only fictional addresses. Demo accounts retain saved details and previous orders between presentations. Staff can see all Dosa Club orders, so match the newest order by time, total and add-on. Sign out of both windows after the demo.
+
+**Account setup for the project owner** — Create each missing user in Supabase under **Authentication → Users → Add user → Create new user**. Set different passwords and keep **Auto confirm user** checked. These demo addresses have no inbox for password resets. Keep passwords out of GitHub and the slides. Leave the customer out of `public.staff`. Only the restaurant login needs a Dosa Club assignment.
+
 ## Three-minute presentation
-
-**Before presenting**, download the slides and open the [profile page](https://tindi-bengaluru.pages.dev/#profile) in two separate browser profiles or in a regular window and a private window. Two tabs in one profile can share a login. Sign in before screen sharing. Keep both windows visible side by side.
-
-- **Customer window** — Sign in with the customer account. Start with an empty cart.
-- **Restaurant window** — Sign in with the staff account. Open **Profile → Restaurant dashboard** and check that **Dosa Club** is selected. Keep the order list in view.
 
 **Opening line** — “What stops a customer from changing an order price or marking their own meal as delivered? I'll show one order from both sides, then explain the database checks behind it.”
 
