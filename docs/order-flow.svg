@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc"><title id="title">How one order reaches both screens</title><desc id="desc">The customer places an order. PostgreSQL validates it. Staff accept, dispatch and deliver. Each browser polls for updates.</desc><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#415959"/></marker></defs>
+<rect x="0" y="0" width="1120" height="720" rx="0" fill="#F8F7F2"/>
+<text x="40" y="43" font-size="16" font-weight="700" fill="#B43D26" text-anchor="start">TINDI   /   02    ORDER FLOW</text>
+<text x="40" y="89" font-size="36" font-weight="700" fill="#172F31" text-anchor="start">How one order reaches both screens</text>
+<rect x="40" y="119" width="320" height="48" rx="14" fill="#FFE9DE"/>
+<text x="200" y="150" font-size="17" font-weight="700" fill="#B43D26" text-anchor="middle">CUSTOMER</text>
+<rect x="400" y="119" width="320" height="48" rx="14" fill="#172F31"/>
+<text x="560" y="150" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">SUPABASE</text>
+<rect x="760" y="119" width="320" height="48" rx="14" fill="#DCF3E9"/>
+<text x="920" y="150" font-size="17" font-weight="700" fill="#096755" text-anchor="middle">RESTAURANT</text>
+<rect x="40" y="191" width="320" height="86" rx="14" fill="#FFE9DE"/>
+<text x="200" y="225" font-size="23" font-weight="700" fill="#B43D26" text-anchor="middle">Place demo order</text>
+<text x="200" y="254" font-size="18" font-weight="400" fill="#B43D26" text-anchor="middle">One restaurant per cart</text>
+<path d="M362 234 L394 234" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="400" y="191" width="320" height="86" rx="14" fill="#FFFFFF"/>
+<text x="560" y="225" font-size="23" font-weight="700" fill="#172F31" text-anchor="middle">Validate checkout</text>
+<text x="560" y="254" font-size="18" font-weight="400" fill="#172F31" text-anchor="middle">Cart, address, area and total</text>
+<path d="M722 234 L754 234" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="760" y="191" width="320" height="86" rx="14" fill="#DCF3E9"/>
+<text x="920" y="225" font-size="23" font-weight="700" fill="#096755" text-anchor="middle">Review incoming order</text>
+<text x="920" y="254" font-size="18" font-weight="400" fill="#096755" text-anchor="middle">Check item and add-ons</text>
+<path d="M920 277 L920 299" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="40" y="303" width="320" height="86" rx="14" fill="#FFE9DE"/>
+<text x="200" y="337" font-size="23" font-weight="700" fill="#B43D26" text-anchor="middle">Preparing your food</text>
+<text x="200" y="366" font-size="18" font-weight="400" fill="#B43D26" text-anchor="middle">Customer sees acceptance</text>
+<path d="M394 346 L362 346" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="400" y="303" width="320" height="86" rx="14" fill="#FFFFFF"/>
+<text x="560" y="337" font-size="23" font-weight="700" fill="#172F31" text-anchor="middle">Save status 1</text>
+<text x="560" y="366" font-size="18" font-weight="400" fill="#172F31" text-anchor="middle">Only from Order placed (0)</text>
+<path d="M754 346 L722 346" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="760" y="303" width="320" height="86" rx="14" fill="#DCF3E9"/>
+<text x="920" y="337" font-size="23" font-weight="700" fill="#096755" text-anchor="middle">Accept order</text>
+<text x="920" y="366" font-size="18" font-weight="400" fill="#096755" text-anchor="middle">Start preparing the meal</text>
+<path d="M920 389 L920 411" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="40" y="415" width="320" height="86" rx="14" fill="#FFE9DE"/>
+<text x="200" y="449" font-size="23" font-weight="700" fill="#B43D26" text-anchor="middle">Out for delivery</text>
+<text x="200" y="478" font-size="18" font-weight="400" fill="#B43D26" text-anchor="middle">Customer sees dispatch</text>
+<path d="M394 458 L362 458" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="400" y="415" width="320" height="86" rx="14" fill="#FFFFFF"/>
+<text x="560" y="449" font-size="23" font-weight="700" fill="#172F31" text-anchor="middle">Save status 2</text>
+<text x="560" y="478" font-size="18" font-weight="400" fill="#172F31" text-anchor="middle">Only from Preparing (1)</text>
+<path d="M754 458 L722 458" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="760" y="415" width="320" height="86" rx="14" fill="#DCF3E9"/>
+<text x="920" y="449" font-size="23" font-weight="700" fill="#096755" text-anchor="middle">Send for delivery</text>
+<text x="920" y="478" font-size="18" font-weight="400" fill="#096755" text-anchor="middle">Simulate handoff</text>
+<path d="M920 501 L920 523" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="40" y="527" width="320" height="86" rx="14" fill="#FFE9DE"/>
+<text x="200" y="561" font-size="23" font-weight="700" fill="#B43D26" text-anchor="middle">Delivered</text>
+<text x="200" y="590" font-size="18" font-weight="400" fill="#B43D26" text-anchor="middle">Receipt stays in order history</text>
+<path d="M394 570 L362 570" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="400" y="527" width="320" height="86" rx="14" fill="#FFFFFF"/>
+<text x="560" y="561" font-size="23" font-weight="700" fill="#172F31" text-anchor="middle">Save status 3</text>
+<text x="560" y="590" font-size="18" font-weight="400" fill="#172F31" text-anchor="middle">Final delivery state</text>
+<path d="M754 570 L722 570" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="760" y="527" width="320" height="86" rx="14" fill="#DCF3E9"/>
+<text x="920" y="561" font-size="23" font-weight="700" fill="#096755" text-anchor="middle">Mark delivered</text>
+<text x="920" y="590" font-size="18" font-weight="400" fill="#096755" text-anchor="middle">Complete the demo</text>
+<text x="560" y="625" font-size="18" font-weight="400" fill="#415959" text-anchor="middle">After validation, the database saves Order placed (0). A failed check stops checkout.</text>
+<rect x="40" y="646" width="1040" height="54" rx="14" fill="#172F31"/>
+<text x="560" y="679" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">Alternate path   /   Staff can reject only a newly placed order. Rejected (4) ends the flow.</text>
+</svg>
