@@ -1,27 +1,42 @@
 # Tindi · Food delivery across India
 
-[Open Tindi](https://tindi-bengaluru.pages.dev/) · [Architecture](docs/architecture.svg) · [Order flow](docs/order-flow.svg) · [Run locally](#run-locally)
+[Live app](https://tindi-bengaluru.pages.dev/) · [PowerPoint](docs/Tindi-Professor-Demo.pptx) · [Three-minute demo](#three-minute-presentation) · [Professor Q&A](#questions-a-professor-might-ask) · [Run locally](#run-locally)
 
-Tindi is a college project that demonstrates how a customer and a restaurant coordinate an order. A customer chooses a city or PIN, customises a dish and checks out. Restaurant staff update the order from a separate account. The customer sees the changes and can reopen the receipt after signing in again.
+Tindi lets a customer and a restaurant follow the same food order from checkout to delivery. The customer places an order and tracks it. Restaurant staff control its progress. Both accounts see the saved result.
+
+## Professor demo kit
+
+**Start with the [five-slide PowerPoint](docs/Tindi-Professor-Demo.pptx).** On GitHub, choose **Download raw file** and open it in PowerPoint. Use Presenter View to see the speaking cues. The live demo runs in a browser without a local installation.
+
+| Resource | When to use it |
+| --- | --- |
+| [PowerPoint with speaker notes](https://github.com/channammadegaon/food-delivery/raw/refs/heads/main/docs/Tindi-Professor-Demo.pptx) | Introduce Tindi and the ₹170 Dosa Club order. Slide 5 links to the live app. |
+| [Customer profile](https://tindi-bengaluru.pages.dev/#profile) and [restaurant dashboard](https://tindi-bengaluru.pages.dev/#kitchen) | Open in separate signed-in browser profiles for the live walkthrough. |
+| [Architecture](docs/architecture.svg) and [order flow](docs/order-flow.svg) | Open the diagrams individually for a closer look at slides 3 and 4. |
+| [Both diagrams in one PDF](docs/Tindi-diagrams.pdf) | Project or print a two-page reference. |
+| [Questions and answers](#questions-a-professor-might-ask) | Review permissions, price validation, update timing and demo limits. |
+
+**Access before the demo** — Ask the project owner for access to this private repository and two Tindi demo accounts, one customer and one staff member assigned to Dosa Club. Exchange sign-in details privately. Presenters do not need the Supabase or Cloudflare dashboards.
 
 **Demo scope** — All locations share 16 fictional restaurants and 136 menu entries. Prices are in rupees. Location checks cover format only. No payment, courier dispatch, GPS tracking or physical delivery takes place. Use fictional addresses.
 
 ## Three-minute presentation
 
-**Before presenting**, open the [profile page](https://tindi-bengaluru.pages.dev/#profile) in two separate browser profiles or in a regular window and a private window. Two tabs in one profile can share a login. Sign in before screen sharing. Keep both windows visible side by side.
+**Before presenting**, download the slides and open the [profile page](https://tindi-bengaluru.pages.dev/#profile) in two separate browser profiles or in a regular window and a private window. Two tabs in one profile can share a login. Sign in before screen sharing. Keep both windows visible side by side.
 
 - **Customer window** — Sign in with the customer account. Start with an empty cart.
 - **Restaurant window** — Sign in with the staff account. Open **Profile → Restaurant dashboard** and check that **Dosa Club** is selected. Keep the order list in view.
 
 **Opening line** — “What stops a customer from changing an order price or marking their own meal as delivered? I'll show one order from both sides, then explain the database checks behind it.”
 
-| Time | What to show | What to explain |
+| Time | Slide or window | What to show |
 | --- | --- | --- |
-| 0:00–0:30 | Click the location in the header. Enter Jaipur or 302001, choose **Use location**, then search for Dosa Club. | Any city name or six-digit PIN can select a demo location. The menu is shared across India. |
-| 0:30–1:00 | Add a Masala Dosa with extra ghee. Open the cart, enter a fictional street such as “Flat 4, Demo Apartments” and place the demo order. | At the original menu prices, ₹120 + ₹20 + ₹30 delivery = **₹170**. The database recalculates the total. |
-| 1:00–1:40 | Find the newest **Order placed** entry by time, total and add-on. Click **Accept order**, **Send for delivery**, then **Mark delivered**. Wait for the customer screen to update after each click. | Both accounts read the same order. Staff control progress. Each browser checks for changes periodically. |
-| 1:40–2:05 | Open **Profile → Order history** as the customer, reload and reopen the receipt. | The order persists in PostgreSQL. The customer has no restaurant controls. |
-| 2:05–3:00 | Show the diagrams below. Trace one order from the browser to PostgreSQL and back. | Explain who can read the record, how the price is checked and why updates take a few seconds. |
+| 0:00–0:25 | Slides 1–2 | Introduce the Dosa Club order. At the original prices, a ₹120 masala dosa, ₹20 extra ghee and ₹30 delivery add up to **₹170**. |
+| 0:25–0:50 | Slide 3 · Architecture | Both accounts use the same web app. Supabase verifies each login. PostgreSQL checks permissions and recalculates the total. |
+| 0:50–1:10 | Slide 4 · Order flow | Follow the first row from left to right. Then trace each staff action back to the status the customer sees. |
+| 1:10–1:55 | Slide 5, then customer window | Choose **Jaipur** or **302001** in the header and click **Use location**. Search for **Dosa Club**. Add a **Masala Dosa** with **Extra ghee**. Enter “Flat 4, Demo Apartments” in the cart and click **Place demo order**. |
+| 1:55–2:40 | Restaurant window | Find the newest **Order placed** entry by time, total and add-on. Click **Accept order**, **Send for delivery**, then **Mark delivered**. Pause after each click so the customer screen can update. |
+| 2:40–3:00 | Customer window | Open **Profile → Order history**, reload and reopen the receipt. Point out that the order still says **Delivered** and that the customer has no staff controls. |
 
 **If the order is missing**, check that the customer signed in before ordering and that the staff account is assigned to the same restaurant. Guest orders stay on the device and progress automatically in about 30 seconds. Signed-in orders require staff action. The restaurant checks every 8 seconds and the customer every 10 seconds while their pages are visible.
 
@@ -47,6 +62,7 @@ The checkout trigger compares the submitted items with the saved cart, checks th
 
 ### Questions a professor might ask
 
+- **Can someone change the total in the browser?** PostgreSQL compares the order with the saved cart and calculates the bill from menu prices, add-ons and delivery fees. It rejects a mismatched total.
 - **Why use polling?** The two visible screens make simple periodic queries. This keeps the demo easy to follow but introduces a delay and repeated requests. A larger deployment could subscribe to order changes.
 - **Can a customer skip straight to Delivered?** Row-level security restricts status updates to assigned staff. A database trigger also prevents staff from skipping steps. Staff can reject only a newly placed order.
 - **How does India-wide selection work?** The app accepts a city name or a six-digit PIN starting with 1–9. It saves one address per location. It does not resolve PINs to cities, so the two labels are separate. Delivery times are illustrative. Real coverage would require a verified service area per restaurant.
