@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-import { shops, areas, dishes, categories, featured } from "./data.ts";
+import { shops, suggestionsIndia, dishes, categories } from "./data.ts";
 const b = await chromium.launch({ channel: "chrome" });
 try {
   const url = pathToFileURL("dist/index.html").href;
@@ -17,38 +17,63 @@ try {
     );
   }
   assert.equal(new Set(shops.flatMap((s) => s.menu)).size, dishes.length);
-  for (const area of areas) {
-    const nearby = shops.filter((s) => s.delivery[area]);
-    assert(featured[area].every((i) => shops[i].delivery[area]));
-    for (const c of categories)
-      assert(
-        nearby.some((s) => s.menu.some((id) => dishes[id].section === c)),
-        area + " " + c,
-      );
-  }
+  for (const c of categories)
+    assert(shops.some((s) => s.menu.some((id) => dishes[id].section === c)));
   for (const width of [390, 1440]) {
     const p = await b.newPage({ viewport: { width, height: 844 } });
     p.setDefaultTimeout(4000);
     const click = async (t) => p.getByText(t, { exact: true }).first().click();
     await p.goto(url);
-    for (const area of areas) {
-      await p.locator(".place").click();
-      await p.locator(".choice").filter({ hasText: area }).click();
+    const input = p.getByLabel("City or PIN code");
+    const use = p.getByRole("button", { name: "Use location" });
+    const open = async () => p.locator(".place").click();
+    const choose = async (area) => {
+      await open();
+      await input.fill(area);
+      await use.click();
+      assert.equal(
+        await p.locator(".place span").textContent(),
+        area.replace(/^(\d{3}) (\d{3})$/, "$1$2"),
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    };
+    await open();
+    for (const bad of [
+      "",
+      "000000",
+      "012345",
+      "12345",
+      "1234567",
+      "abc123",
+      "---",
+      "  ",
+    ]) {
+      await input.fill(bad);
+      assert(await use.isDisabled());
+    }
+    await p.getByRole("button", { name: "Close" }).click();
+    for (const area of [
+      ...suggestionsIndia,
+      "मुंबई",
+      "ಬೆಂಗಳೂರು",
+      "Thiruvananthapuram",
+      "Port Blair",
+      "411 001",
+      "791001",
+      "Koramangala",
+    ]) {
+      await choose(area);
       assert.deepEqual(
         (await p.locator(".shop h3").allTextContents()).sort(),
-        shops
-          .filter((s) => s.delivery[area])
-          .map((s) => s.name)
-          .sort(),
+        shops.map((s) => s.name).sort(),
       );
       assert.equal(await p.locator(".cats button").count(), categories.length);
     }
-    for (const [i, s] of shops.entries()) {
-      await p.locator(".place").click();
-      await p
-        .locator(".choice")
-        .filter({ hasText: Object.keys(s.delivery)[0] })
-        .click();
+    for (const s of shops) {
       await click(s.name);
       await p.locator("article").first().waitFor();
       assert.equal(
@@ -66,26 +91,27 @@ try {
       );
       await click("Restaurants");
     }
-    const multi = shops.find((s) => areas.some((a) => !s.delivery[a]));
-    const [local] = Object.keys(multi.delivery),
-      away = areas.find((a) => !multi.delivery[a]);
-    const area = async (a) => {
-      await p.locator(".place").click();
-      await p.locator(".choice").filter({ hasText: a }).click();
-    };
-    await area(local);
+    const multi = shops[0];
+    await choose("Jaipur");
     await click(multi.name);
     await click("ADD +");
     if (dishes[multi.menu[0]].extra) await p.locator("dialog .primary").click();
     await click("View cart →");
-    await area(away);
+
     await p.getByLabel("Street address").fill("Demo 22");
+    await choose("400001");
+    assert.equal(await p.getByLabel("Street address").inputValue(), "");
     assert(await p.locator(".paybar .primary").isDisabled());
-    await area(local);
+    await choose("Jaipur");
+    assert.equal(await p.getByLabel("Street address").inputValue(), "Demo 22");
     await p.getByLabel("Street address").fill("Demo 22");
     assert(await p.locator(".paybar .primary").isEnabled());
     assert.equal(await p.locator(".checkout .line").count(), 1);
-    console.log("All localities, menus, cart availability passed at", width);
+    await p.locator(".paybar .primary").click();
+    await p.getByText("Demo 22, Jaipur", { exact: false }).first().waitFor();
+    await p.reload();
+    await p.getByText("Demo 22, Jaipur", { exact: false }).first().waitFor();
+    console.log("India locations, menus, cart availability passed at", width);
     await p.close();
   }
 } finally {
