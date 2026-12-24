@@ -46,6 +46,8 @@ Use only fictional addresses. Demo accounts retain saved details and previous or
 | 1:55–2:40 | Restaurant window | Find the newest **Order placed** entry by time, total and add-on. Click **Accept order**, **Send for delivery**, then **Mark delivered**. Pause after each click so the customer screen can update. |
 | 2:40–3:00 | Customer window | Open **Profile → Order history**, reload and reopen the receipt. Point out that the order still says **Delivered** and that the customer has no staff controls. |
 
+**Verified example** — The two demo accounts completed a ₹170 Jaipur order with extra ghee. Each status appeared automatically, the cart cleared and the customer could reopen the delivered receipt after reloading. For the next presentation, look for a new **Order placed** entry even if an older receipt has the same total.
+
 **If the order is missing**, check that the customer signed in before ordering and that the staff account is assigned to the same restaurant. Guest orders stay on the device and progress automatically in about 30 seconds. Signed-in orders require staff action. The restaurant checks every 8 seconds and the customer every 10 seconds while their pages are visible.
 
 ## Architecture
