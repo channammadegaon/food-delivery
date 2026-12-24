@@ -1,11 +1,14 @@
 // Fictional demo data. Keep dish and restaurant positions stable for saved orders.
-export const areas = [
-  "Koramangala",
-  "Indiranagar",
-  "HSR Layout",
-  "Jayanagar",
-  "Whitefield",
-  "JP Nagar",
+// Suggested locations are shortcuts, never a delivery allowlist.
+export const suggestionsIndia = [
+  "Bengaluru",
+  "Mumbai",
+  "Delhi",
+  "Chennai",
+  "Hyderabad",
+  "Kolkata",
+  "Pune",
+  "Kochi",
 ];
 export const categories = [
   "Dosa",
@@ -661,17 +664,3 @@ export const shops: Restaurant[] = [
     delivery: { "HSR Layout": 25, Jayanagar: 15, "JP Nagar": 20 },
   },
 ];
-// Ordered restaurant references for each sample locality's featured row.
-export const featured: Record<string, number[]> = Object.fromEntries(
-  areas.map((area, i) => [
-    area,
-    [
-      [0, 1, 2, 3],
-      [14, 7, 9, 4],
-      [12, 3, 15, 13],
-      [8, 4, 10, 2],
-      [11, 1, 6, 14],
-      [15, 5, 0, 10],
-    ][i],
-  ]),
-);
