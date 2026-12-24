@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc"><title id="title">One web app, two signed-in views</title><desc id="desc">Cloudflare serves the same app to both users. Supabase authenticates each session and exposes PostgreSQL through the Data API.</desc><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#415959"/></marker></defs>
+<rect x="0" y="0" width="1120" height="720" rx="0" fill="#F8F7F2"/>
+<text x="40" y="43" font-size="16" font-weight="700" fill="#B43D26" text-anchor="start">TINDI   /   01    SYSTEM ARCHITECTURE</text>
+<text x="40" y="89" font-size="36" font-weight="700" fill="#172F31" text-anchor="start">One web app, two signed-in views</text>
+<rect x="40" y="116" width="1040" height="86" rx="14" fill="#172F31"/>
+<text x="560" y="150" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="middle">Cloudflare Pages</text>
+<text x="560" y="179" font-size="18" font-weight="400" fill="#FFFFFF" text-anchor="middle">Manual upload of the Vite build  ·  React + TypeScript + Tailwind CSS</text>
+<path d="M290 202 L290 244" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M290 336 L290 395" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M830 202 L830 244" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M830 336 L830 395" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="40" y="250" width="500" height="86" rx="14" fill="#FFE9DE"/>
+<text x="290" y="284" font-size="23" font-weight="700" fill="#B43D26" text-anchor="middle">Customer browser</text>
+<text x="290" y="313" font-size="18" font-weight="400" fill="#B43D26" text-anchor="middle">Browse, order and track  ·  Checks every 10 s</text>
+<rect x="580" y="250" width="500" height="86" rx="14" fill="#DCF3E9"/>
+<text x="830" y="284" font-size="23" font-weight="700" fill="#096755" text-anchor="middle">Restaurant browser</text>
+<text x="830" y="313" font-size="18" font-weight="400" fill="#096755" text-anchor="middle">Review orders and edit menu  ·  Checks every 8 s</text>
+<text x="560" y="378" font-size="18" font-weight="700" fill="#415959" text-anchor="middle">HTTPS   /   Supabase JS</text>
+<rect x="40" y="401" width="1040" height="264" rx="14" fill="#E1EAE8"/>
+<rect x="60" y="421" width="360" height="86" rx="14" fill="#FFFFFF"/>
+<text x="240" y="455" font-size="23" font-weight="700" fill="#172F31" text-anchor="middle">Supabase Auth</text>
+<text x="240" y="484" font-size="18" font-weight="400" fill="#172F31" text-anchor="middle">Email and password → session</text>
+<path d="M421 464 L508 464" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<text x="465" y="449" font-size="15" font-weight="400" fill="#415959" text-anchor="middle">Token</text>
+<rect x="515" y="421" width="545" height="86" rx="14" fill="#FFFFFF"/>
+<text x="787" y="455" font-size="23" font-weight="700" fill="#172F31" text-anchor="middle">Supabase Data API</text>
+<text x="787" y="484" font-size="18" font-weight="400" fill="#172F31" text-anchor="middle">Reads and writes under the signed-in user’s role</text>
+<path d="M787 508 L787 545" stroke="#415959" stroke-width="2.5" marker-end="url(#tip)"/>
+<rect x="60" y="551" width="1000" height="96" rx="14" fill="#096755"/>
+<text x="560" y="588" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="middle">PostgreSQL   /   Row-level security and order validation</text>
+<text x="560" y="621" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">restaurants   ·   menu_items   ·   customer_state   ·   orders   ·   staff</text>
+<text x="560" y="699" font-size="18" font-weight="400" fill="#415959" text-anchor="middle">Guest orders stay in browser storage. Only signed-in orders reach the restaurant.</text>
+</svg>
